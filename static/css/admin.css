@@ -1,0 +1,9 @@
+.sidebar-brand img {
+    max-height: 80px !important;
+    width: auto !important;
+}
+
+.sidebar-brand {
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
