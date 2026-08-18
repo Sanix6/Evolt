@@ -1,0 +1,10 @@
+User-agent: *
+
+Allow: /
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /media/
+Disallow: /static/
+
+Sitemap: https://autosat.kg/sitemap.xml

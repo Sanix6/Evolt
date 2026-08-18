@@ -2,13 +2,18 @@ from pathlib import Path
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.templatetags.static import static
+import os
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
 
 
 SECRET_KEY = 'django-insecure-e$dt=rjzaufn+_h%_m5zj9rv6*vt&00q^jbx&txjxb9%cc267k'
 
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["*"]
 
@@ -22,9 +27,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
+    'django.contrib.sitemaps',
+
     'rest_framework',
     "corsheaders",
     'drf_spectacular',
+    'django_extensions',
 
     'apps.home',
     'apps.cars'
@@ -61,15 +70,24 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 
 
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
 }
 
 
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT"),
+    }
+}
+SITE_ID = 1
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -85,18 +103,19 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-REST_FRAMEWORK = {
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-}
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://autosat.kg",
+]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:8000",
     "http://localhost:8000",
-    "http://172.20.10.3:3000",
-    "http://172.20.10.3:8000",
-    "http://172.20.10.3:5173",
+    "https://autosat.kg",
+
 ]
 CORS_ALLOW_ALL_ORIGINS = True
 
@@ -111,26 +130,26 @@ USE_TZ = True
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 TELEGRAM_BOT_TOKEN = "8858927195:AAHzTQHuGkM_kHOIzeughIobB3epqje4obc"
-TELEGRAM_CHAT_ID = "-5568749014"
+TELEGRAM_CHAT_ID = "-1004374671925"
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Evolt API",
-    "DESCRIPTION": "API документация проекта Evolt",
+    "TITLE": "autosat API",
+    "DESCRIPTION": "API документация проекта autosat",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
 
 UNFOLD = {
-    "SITE_TITLE": "Evolt Admin",
-    "SITE_HEADER": "Evolt",
+    "SITE_TITLE": "autosat Admin",
+    "SITE_HEADER": "autosat",
     "SITE_SUBHEADER": "Панель управления",
 
     "SITE_LOGO": {

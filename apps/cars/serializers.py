@@ -6,7 +6,7 @@ from .models import (
     CarGeneration,
     Car,
     CarImage,
-    LeadRequest
+    LeadRequest,
 )
 
 
@@ -46,13 +46,27 @@ class CarGenerationSerializer(serializers.ModelSerializer):
 
 
 class CarImageSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
     class Meta:
         model = CarImage
         fields = (
             "id",
-            "image",
+            "url",
             "is_main",
         )
+
+    def get_url(self, obj):
+        if obj.image_url:
+            return obj.image_url
+
+        if obj.image:
+            request = self.context.get("request")
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+
+        return None
 
 
 class CarListSerializer(serializers.ModelSerializer):
@@ -79,14 +93,17 @@ class CarListSerializer(serializers.ModelSerializer):
         if not image:
             image = obj.images.first()
 
-        if image and image.image:
+        if not image:
+            return None
+
+        if image.image_url:
+            return image.image_url
+
+        if image.image:
             request = self.context.get("request")
-            url = image.image.url
-
             if request:
-                return request.build_absolute_uri(url)
-
-            return url
+                return request.build_absolute_uri(image.image.url)
+            return image.image.url
 
         return None
 
@@ -123,6 +140,7 @@ class CarDetailSerializer(serializers.ModelSerializer):
             "images",
         )
 
+
 class LeadRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = LeadRequest
@@ -130,4 +148,6 @@ class LeadRequestCreateSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "phone",
+            "status",
+            "created_at",
         )

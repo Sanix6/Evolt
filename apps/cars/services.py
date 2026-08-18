@@ -5,7 +5,7 @@ from django.utils import timezone
 
 
 def get_lead_text(lead):
-    return f"""Заявка Evolt
+    return f"""Заявка autosat
 
 Имя: {lead.name}
 Телефон: {lead.phone}

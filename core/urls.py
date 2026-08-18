@@ -6,6 +6,13 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
     SpectacularRedocView,
 )
+from django.contrib.sitemaps.views import sitemap
+from core.sitemaps import StaticViewSitemap, CarSitemap
+
+sitemaps = {
+    "static": StaticViewSitemap,
+    "cars": CarSitemap,
+}
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -24,5 +31,12 @@ urlpatterns = [
         SpectacularRedocView.as_view(url_name="schema"),
         name="redoc",
     ),
+    path(
+        "sitemap.xml",
+        sitemap,
+        {"sitemaps": sitemaps},
+        name="django.contrib.sitemaps.views.sitemap",
+    ),
 ]
+
 

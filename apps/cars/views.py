@@ -21,38 +21,19 @@ from .serializers import (
     LeadRequestCreateSerializer
 )
 
-@extend_schema(
-    tags=["Автомобили"],
-    summary="Список автомобилей для главной страницы",
-    parameters=[
-        OpenApiParameter(
-            name="condition",
-            description="Фильтр по состоянию: new или used",
-            required=False,
-            type=str,
-        ),
-        OpenApiParameter(
-            name="brand",
-            description="ID марки",
-            required=False,
-            type=int,
-        ),
-        OpenApiParameter(
-            name="model",
-            description="ID модели",
-            required=False,
-            type=int,
-        ),
-        OpenApiParameter(
-            name="generation",
-            description="ID поколения",
-            required=False,
-            type=int,
-        ),
-    ],
-)
+from rest_framework.generics import ListAPIView
+from rest_framework.pagination import PageNumberPagination
+
+
+class CarPagination(PageNumberPagination):
+    page_size = 30
+    page_size_query_param = "page_size"
+    max_page_size = 50
+
+
 class CarListAPIView(ListAPIView):
     serializer_class = CarListSerializer
+    pagination_class = CarPagination
 
     def get_queryset(self):
         queryset = Car.objects.filter(

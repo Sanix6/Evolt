@@ -1,5 +1,5 @@
 from django.urls import path
-
+from apps.cars.parser_api import ParserCarImportView
 from .views import (
     CarListAPIView,
     CarDetailAPIView,
@@ -20,4 +20,5 @@ urlpatterns = [
     path("car-generations/", CarGenerationListAPIView.as_view(), name="car-generations"),
     path("lead-requests/",LeadRequestCreateAPIView.as_view(),name="lead-requests",),
     path("telegram/webhook/",TelegramWebhookAPIView.as_view(),name="telegram-webhook",),
+    path("parser/cars/import/", ParserCarImportView.as_view()),
 ]

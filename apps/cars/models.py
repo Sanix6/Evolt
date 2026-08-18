@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import Max
 from .choices import *
+from decimal import Decimal, ROUND_HALF_UP
 
 class CarBrand(models.Model):
     name = models.CharField(max_length=255, verbose_name="Название марки")
@@ -100,7 +101,8 @@ class Car(models.Model):
         help_text="Например: Toyota Camry 2022"
     )
 
-    price = models.PositiveIntegerField(verbose_name="Цена")
+    price_to = models.PositiveIntegerField(verbose_name="Цена c cайта")
+    price = models.PositiveIntegerField(verbose_name="Итоговая цена", null=True, blank=True)
     year = models.PositiveIntegerField(verbose_name="Год выпуска")
     mileage = models.PositiveIntegerField(
         default=0,
@@ -183,6 +185,8 @@ class Car(models.Model):
         verbose_name="Описание"
     )
 
+    source_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    source_url = models.URLField(null=True, blank=True)
     is_active = models.BooleanField(default=True, verbose_name="Активен")
     is_featured = models.BooleanField(default=False, verbose_name="Популярный")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
@@ -191,9 +195,26 @@ class Car(models.Model):
         verbose_name = "Автомобиль"
         verbose_name_plural = "Автомобили"
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["is_active", "-created_at"]),
+            models.Index(fields=["condition"]),
+            models.Index(fields=["brand"]),
+            models.Index(fields=["model"]),
+            models.Index(fields=["generation"]),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.price_to:
+            self.price = int(
+                (Decimal(self.price_to) * Decimal("1.10"))
+                .quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+            )
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
+
 
 
 class CarImage(models.Model):
@@ -207,10 +228,12 @@ class CarImage(models.Model):
         upload_to="cars/",
         verbose_name="Фото"
     )
+    image_url = models.URLField(max_length=1000, blank=True, null=True)
     is_main = models.BooleanField(
         default=False,
         verbose_name="Главное фото"
     )
+    position = models.PositiveIntegerField(default=0)
 
     class Meta:
         verbose_name = "Фото автомобиля"
